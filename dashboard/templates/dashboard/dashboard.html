@@ -1,0 +1,29 @@
+<h2>Dashboard</h2>
+
+<h3>Initial Data (HTTP)</h3>
+<p>Total Orders: <span id="total"></span></p>
+<p>Pending Orders: <span id="pending"></span></p>
+
+<h3>Live Data (WebSocket)</h3>
+<p>Active Users: <span id="users"></span></p>
+<p>Live Orders: <span id="live"></span></p>
+
+<script>
+fetch("/api/dashboard/")
+  .then(res => res.json())
+  .then(data => {
+    document.getElementById("total").innerText = data.total_orders;
+    document.getElementById("pending").innerText = data.pending_orders;
+  });
+
+const socket = new WebSocket("ws://localhost:8000/ws/dashboard/");
+
+socket.onmessage = function(e) {
+    socket.onopen = () => console.log("WebSocket connected");
+    socket.onerror = e => console.error("WebSocket error", e);
+
+    const data = JSON.parse(e.data);
+    document.getElementById("users").innerText = data.active_users;
+    document.getElementById("live").innerText = data.live_orders;
+};
+</script>
